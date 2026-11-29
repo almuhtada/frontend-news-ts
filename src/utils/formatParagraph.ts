@@ -291,6 +291,9 @@ const cleanWebsitePrefix = (text: string): string => {
   // Format: <strong>almuhtada.org</strong> -
   cleaned = cleaned.replace(/<strong[^>]*>almuhtada\.org[^<]*<\/strong>\s*-?\s*/gi, "");
 
+  // Format: almuhtada. org (dengan spasi/variasi)
+  cleaned = cleaned.replace(/almuhtada\.\s+org/gi, "almuhtada.org");
+
   // Format: almuhtada.org - (plain text at start)
   cleaned = cleaned.replace(/^almuhtada\.org\s*-\s*/gim, "");
 
@@ -582,8 +585,13 @@ const formatEveryFourSentences = (html: string): string[] => {
       }
       mergedParagraphs.push(cleaned);
     } else {
-      // Accumulate plain text, joining with space
-      plainBuffer += (plainBuffer ? " " : "") + cleaned;
+      // If the user explicitly separated paragraphs with double newlines in editor,
+      // flush the plain buffer so paragraphs aren't lumped together into huge blocks.
+      if (plainBuffer) {
+        mergedParagraphs.push(plainBuffer.trim());
+        plainBuffer = "";
+      }
+      plainBuffer = cleaned;
     }
   }
   // Flush remaining buffer

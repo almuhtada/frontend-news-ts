@@ -64,12 +64,10 @@ const cleanText = (text: string) => {
     )
     .replace(/<a[^>]*>almuhtada\.org<\/a>\s*-?\s*/gi, "")
     .replace(/<strong[^>]*>almuhtada\.org[^<]*<\/strong>\s*-?\s*/gi, "")
+    .replace(/almuhtada\.\s+org/gi, "almuhtada.org")
     .replace(/^almuhtada\.org\s*-\s*/gim, "")
     .replace(/&lt;strong&gt;.*?almuhtada\.org.*?&lt;\/strong&gt;\s*-?\s*/gi, "")
-    .replace(/&lt;a[^&]*&gt;almuhtada\.org&lt;\/a&gt;\s*-?\s*/gi, "")
-    // Strip remaining formatting tags (strong, b, em, i, etc.) to prevent
-    // broken fragments like orphaned </strong> after line splitting
-    .replace(/<\/?(strong|b|em|i|u|s|strike|del)\b[^>]*>/gi, "");
+    .replace(/&lt;a[^&]*&gt;almuhtada\.org&lt;\/a&gt;\s*-?\s*/gi, "");
 
   return cleaned.trim();
 };
