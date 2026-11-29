@@ -614,6 +614,13 @@ const formatEveryFourSentences = (html: string): string[] => {
     }
 
     // For regular paragraphs, split into sentences
+    // If paragraph contains HTML formatting tags (strong, b, em, i), keep it intact
+    // to prevent tags from being split across sentence chunks and breaking.
+    if (/<\/(strong|b|em|i)>/.test(para)) {
+      result.push(para);
+      continue;
+    }
+
     const sentences = splitIntoSentences(para);
 
     // Group into chunks of 5 sentences
