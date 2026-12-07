@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { postsService } from "../services/posts";
-import type { Category, Post } from "../services/posts";
+import { getCachedHomeFeed, setCachedHomeFeed } from "../services/homeCache";
+import type { Category, HomeFeed, Post } from "../services/posts";
 
 const ARTICLES_PER_PAGE = 6;
 
@@ -26,20 +27,15 @@ export const useNewsData = () => {
   useEffect(() => {
     let active = true;
     const fetchData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const feed = await postsService.getHome();
-        if (!active) return;
-
+      const applyHomeFeed = (feed: HomeFeed) => {
         const heroArticles = feed.hero.main
           ? [feed.hero.main, ...feed.hero.supporting]
           : feed.hero.supporting;
-        const usedArticleIds = new Set([
-          ...heroArticles,
-          ...feed.editorPicks,
-          ...feed.mostRead,
-        ].map((article) => article.id));
+        const usedArticleIds = new Set(
+          [...heroArticles, ...feed.editorPicks, ...feed.mostRead].map(
+            (article) => article.id,
+          ),
+        );
         const allFeedArticles = [
           ...heroArticles,
           ...feed.latest,
@@ -48,23 +44,42 @@ export const useNewsData = () => {
           ...feed.mostRead,
           ...feed.remaining,
         ];
+
         setTopStories(heroArticles);
         setEditorsPicks(feed.editorPicks);
         setMostRead(feed.mostRead);
-        // Safety net for older/cached API responses: daftar bawah tidak boleh
-        // mengulang artikel yang sudah terlihat di Hero atau sidebar.
-        setAllArticles(feed.remaining.filter((article) => !usedArticleIds.has(article.id)));
-        const uniqueCategories = Array.from(
-          new Map(
-            allFeedArticles
-              .flatMap((post) => post.categories || [])
-              .map((category) => [category.slug.toLowerCase(), category]),
-          ).values(),
+        setAllArticles(
+          feed.remaining.filter((article) => !usedArticleIds.has(article.id)),
         );
-        setCategories(uniqueCategories);
+        setCategories(
+          Array.from(
+            new Map(
+              allFeedArticles
+                .flatMap((post) => post.categories || [])
+                .map((category) => [category.slug.toLowerCase(), category]),
+            ).values(),
+          ),
+        );
+      };
+
+      const cachedHome = getCachedHomeFeed<HomeFeed>();
+      if (cachedHome) {
+        applyHomeFeed(cachedHome);
+        setLoading(false);
+      }
+
+      try {
+        setLoading(!cachedHome);
+        setError(null);
+        const feed = await postsService.getHome();
+        if (!active) return;
+
+        setCachedHomeFeed(feed);
+        applyHomeFeed(feed);
       } catch (err) {
         console.error("Error fetching news feed:", err);
-        if (active) setError("Gagal memuat data. Silakan coba lagi.");
+        if (active && !cachedHome)
+          setError("Gagal memuat data. Silakan coba lagi.");
       } finally {
         if (active) setLoading(false);
       }

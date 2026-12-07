@@ -3,33 +3,9 @@ import { Star, Zap, Users, Search, TrendingUp } from "lucide-react";
 import { postsService } from "../services/posts";
 import { categoriesService } from "../services/categories";
 import { recommendationsService } from "../services/recommendations";
+import { getCachedHomeFeed, setCachedHomeFeed } from "../services/homeCache";
 import type { Post, Category, HomeFeed } from "../services/posts";
 import type { HotTopic } from "../types";
-
-const HOME_CACHE_KEY = "almuhtada_home_cache";
-const HOME_CACHE_TTL = 5 * 60 * 1000;
-const COOKIE_CONSENT_KEY = "almuhtada_cookie_consent";
-
-const readCachedHome = () => {
-  if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return null;
-
-  try {
-    const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
-    if (!cached || Date.now() - cached.timestamp > HOME_CACHE_TTL) return null;
-    return cached.data;
-  } catch {
-    localStorage.removeItem(HOME_CACHE_KEY);
-    return null;
-  }
-};
-
-const cacheHome = (data: unknown) => {
-  if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
-  localStorage.setItem(
-    HOME_CACHE_KEY,
-    JSON.stringify({ timestamp: Date.now(), data }),
-  );
-};
 
 const deduplicateSections = (sections: Post[][]): Post[][] => {
   const seen = new Set<string>();
@@ -80,7 +56,7 @@ export const useHomeData = () => {
   useEffect(() => {
     let active = true;
     const loadData = async () => {
-      const cachedHome = readCachedHome();
+      const cachedHome = getCachedHomeFeed<HomeFeed>();
       if (cachedHome) {
         applyHomeFeed(cachedHome);
         setIsLoading(false);
@@ -97,7 +73,7 @@ export const useHomeData = () => {
       if (!active) return;
 
       if (home.status === "fulfilled") {
-        cacheHome(home.value);
+        setCachedHomeFeed(home.value);
         applyHomeFeed(home.value);
       } else {
         console.error("Error fetching homepage feed:", home.reason);

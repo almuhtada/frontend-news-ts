@@ -138,6 +138,24 @@ const ArticleComments = ({ postUuid }: Props) => {
       return;
     }
 
+    // List komprehensif trigger spam/porno/judi lintas bahasa, domain judi/sportsbook (seperti calientesports, bet365, dll),
+    // serta kata kunci promosi asing (Rusia, Spanyol, Portugis, Mandarin, dll) dengan variasi leetspeak.
+    const spamRegex = new RegExp(
+      "(p[0o]rn|porn[o0]|s[e3]x|s[e3]xt|nsfw|xxx|casino|c[4a]sino|slot|sl[o0]t|g[4a]c[o0]r|judi|j[u0]d[i1]|vi[4a]gr[4a]|cialis|free\\s*spin|maxwin|pr[o0]m[o0]|h[o0]ny|b[o0]ob|p[u0]ssy|d[i1]ck|c[o0]ck|b[i1]tch|wh[o0]re|sl[u0]t|aposta|ganhar|dinheiro|gratis|apuestas|ganar|dinero|blackjack|poker|slots|bet365|crypto|bitcoin|investimento|momios|sportsport|caliente|apuesta|futbol\\s*americano|купить|ставка|казино|слоты|бонус|депозит|赚钱|博彩|赌场|老虎机|彩票|\\b[a-z0-9-]+\\.(mx|ru|cn|br|xyz|top|site|online)\\b)",
+      "i"
+    );
+
+    let finalName = name.trim();
+    if (spamRegex.test(finalName)) {
+      finalName = "Anonim";
+    }
+
+    if (spamRegex.test(text)) {
+      toast.warning("Komentar mengandung konten yang tidak diizinkan.");
+      setSubmitting(false);
+      return;
+    }
+
     // Simple email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -151,7 +169,7 @@ const ArticleComments = ({ postUuid }: Props) => {
       const userIdentifier = getUserIdentifier();
 
       const response = await interactionService.createComment(postUuid, {
-        author_name: name.trim(),
+        author_name: finalName,
         author_email: email.trim(),
         content: text.trim(),
         author_ip: userIdentifier,
