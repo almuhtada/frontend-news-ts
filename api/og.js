@@ -73,6 +73,10 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
   <meta property="og:title" content="${t}" />
   <meta property="og:description" content="${d}" />
   <meta property="og:image" content="${i}" />
+  <meta property="og:image:secure_url" content="${i}" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="Pesantren Riset Al-Muhtada" />
   ${pt ? `<meta property="article:published_time" content="${pt}" />` : ""}
   ${mt ? `<meta property="article:modified_time" content="${mt}" />` : ""}
@@ -98,10 +102,16 @@ module.exports = async function handler(req, res) {
   let slug = req.query.slug || "";
   
   if (!slug && req.url) {
-    const parts = req.url.split("/").filter(Boolean);
-    const detailIndex = parts.indexOf("detail-news");
-    if (detailIndex !== -1 && parts[detailIndex + 1]) {
-      slug = parts[detailIndex + 1].split("?")[0];
+    const cleanUrl = req.url.split("?")[0];
+    const urlParts = cleanUrl.split("/").filter(Boolean);
+    const detailIndex = urlParts.indexOf("detail-news");
+    if (detailIndex !== -1 && urlParts[detailIndex + 1]) {
+      slug = urlParts[detailIndex + 1];
+    } else if (urlParts.length > 0) {
+      const lastPart = urlParts[urlParts.length - 1];
+      if (lastPart !== "og" && lastPart !== "api") {
+        slug = lastPart;
+      }
     }
   }
 
