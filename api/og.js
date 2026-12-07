@@ -95,7 +95,15 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
 }
 
 module.exports = async function handler(req, res) {
-  const slug = req.query.slug || "";
+  let slug = req.query.slug || "";
+  
+  if (!slug && req.url) {
+    const parts = req.url.split("/").filter(Boolean);
+    const detailIndex = parts.indexOf("detail-news");
+    if (detailIndex !== -1 && parts[detailIndex + 1]) {
+      slug = parts[detailIndex + 1].split("?")[0];
+    }
+  }
 
   if (!slug) {
     return res.status(200).send(
