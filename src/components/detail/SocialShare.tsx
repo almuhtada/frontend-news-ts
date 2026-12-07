@@ -19,7 +19,9 @@ const SocialShare = () => {
 
   // Share handlers
   const handleWhatsApp = () => {
-    const text = encodeURIComponent(`${pageTitle}\n\n${currentUrl}`);
+    // Kirim URL saja agar WhatsApp mengambil satu preview Open Graph yang sama
+    // seperti ketika pengguna memakai tombol "Salin Link".
+    const text = encodeURIComponent(currentUrl);
     window.open(`https://wa.me/?text=${text}`, '_blank');
   };
 

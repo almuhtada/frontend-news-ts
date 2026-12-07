@@ -98,7 +98,7 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
 </html>`;
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   let slug = req.query.slug || "";
   
   if (!slug && req.url) {
