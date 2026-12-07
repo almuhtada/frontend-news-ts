@@ -85,8 +85,6 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
   <meta property="og:image:secure_url" content="${i}" />
   <meta property="og:image:type" content="${imageType}" />
   <meta property="og:image:alt" content="${t}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="Pesantren Riset Al-Muhtada" />
   ${pt ? `<meta property="article:published_time" content="${pt}" />` : ""}
   ${mt ? `<meta property="article:modified_time" content="${mt}" />` : ""}
