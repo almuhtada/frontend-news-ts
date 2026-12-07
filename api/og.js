@@ -29,6 +29,14 @@ function getFullImageUrl(imgPath) {
   return `${serverBase}${cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`}`;
 }
 
+function getImageMimeType(imageUrl) {
+  const pathname = imageUrl.split("?")[0].toLowerCase();
+  if (pathname.endsWith(".png")) return "image/png";
+  if (pathname.endsWith(".webp")) return "image/webp";
+  if (pathname.endsWith(".gif")) return "image/gif";
+  return "image/jpeg";
+}
+
 function buildHtml({ title, description, image, url, type, keywords, publishedTime, modifiedTime, authorName, categories, tags }) {
   const t = escapeHtml(title);
   const d = escapeHtml(description);
@@ -40,6 +48,7 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
   const mt = escapeHtml(modifiedTime);
   const section = escapeHtml(Array.isArray(categories) ? categories[0] : categories);
   const tagList = Array.isArray(tags) ? tags : tags ? [tags] : [];
+  const imageType = getImageMimeType(image);
 
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -74,7 +83,8 @@ function buildHtml({ title, description, image, url, type, keywords, publishedTi
   <meta property="og:description" content="${d}" />
   <meta property="og:image" content="${i}" />
   <meta property="og:image:secure_url" content="${i}" />
-  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:type" content="${imageType}" />
+  <meta property="og:image:alt" content="${t}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="Pesantren Riset Al-Muhtada" />
