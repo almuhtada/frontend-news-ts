@@ -6,13 +6,6 @@
     },
     {
       "source": "/detail-news/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(?i).*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterest|Embedly|vkShare|redditbot).*"
-        }
-      ],
       "destination": "/api/og?slug=:slug"
     },
     {

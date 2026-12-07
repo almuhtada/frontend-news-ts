@@ -20,9 +20,13 @@ function escapeHtml(str) {
 
 function getFullImageUrl(imgPath) {
   if (!imgPath) return DEFAULT_IMAGE;
-  if (imgPath.startsWith("http")) return imgPath;
+  // Jika path gambar relatif dari backend (misal /storage/...)
+  let cleanPath = imgPath.trim();
+  if (cleanPath.startsWith("http://") || cleanPath.startsWith("https://")) {
+    return cleanPath;
+  }
   const serverBase = API_BASE.replace(/\/api\/?$/, "");
-  return `${serverBase}${imgPath.startsWith("/") ? imgPath : `/${imgPath}`}`;
+  return `${serverBase}${cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`}`;
 }
 
 function buildHtml({ title, description, image, url, type, keywords, publishedTime, modifiedTime, authorName, categories, tags }) {
