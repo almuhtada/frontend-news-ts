@@ -1,6 +1,6 @@
 // Vercel Serverless Function — Dynamic OG Meta Tags for Social Media Crawlers
 
-const API_BASE = process.env.API_URL || "http://api.almuhtada.org/api";
+const API_BASE = process.env.API_URL || "https://api.almuhtada.org/api";
 const SITE_URL = "https://almuhtada.org";
 const DEFAULT_TITLE =
   "Pesantren Riset Al-Muhtada - Mencetak Muslim Intelektual Unggul";
