@@ -3,3 +3,5 @@
 
 export { default as Pagination } from "./Pagination";
 export { default as ProfileHero } from "./ProfileHero";
+export { default as ResponsiveImage } from "./ResponsiveImage";
+
